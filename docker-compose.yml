@@ -13,6 +13,9 @@ services:
       POSTGRES_DB: ${DB_NAME:-traveler}
       POSTGRES_USER: ${DB_USER:-traveler}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
+      # клієнтські сесії всередині контейнера (скрипти ініціалізації) не чекають на синхронну репліку,
+      # якої ще не існує на момент першого старту (див. режим sync)
+      PGOPTIONS: "-c synchronous_commit=local"
     command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
     volumes:
       # postgres:18+ тримає PGDATA у підкаталозі /var/lib/postgresql/18/docker, том монтується на /var/lib/postgresql
