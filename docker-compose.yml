@@ -15,6 +15,9 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
       REPL_USER: ${REPL_USER:-repuser}
       REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
+      DB_SUBNET: ${DB_SUBNET:-172.28.77.0/24}
+      APP_DB_USER: ${APP_DB_USER:-traveler_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
       # клієнтські сесії всередині контейнера (скрипти ініціалізації) не чекають на синхронну репліку,
       # якої ще не існує на момент першого старту (див. режим sync)
       PGOPTIONS: "-c synchronous_commit=local"
@@ -28,7 +31,7 @@ services:
       - ./db/replications/publisher:/docker-entrypoint-replications:ro
       - ./db/replications/common:/docker-entrypoint-initdb.d:ro
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     networks:
       - backend
     healthcheck:
@@ -62,6 +65,9 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
       REPL_USER: ${REPL_USER:-repuser}
       REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
+      DB_SUBNET: ${DB_SUBNET:-172.28.77.0/24}
+      APP_DB_USER: ${APP_DB_USER:-traveler_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
     command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
     volumes:
       - pgdata_replica:/var/lib/postgresql
@@ -70,7 +76,7 @@ services:
       - ./db/replications/subscriber:/docker-entrypoint-replications:ro
       - ./db/replications/common:/docker-entrypoint-initdb.d:ro
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     depends_on:
       db:
         condition: service_healthy
@@ -117,7 +123,7 @@ services:
       - ./db/conf:/etc/postgresql:ro
       - ./db/replications/physical/replica-entrypoint.sh:/replica-entrypoint.sh:ro
     ports:
-      - "55432:5432"
+      - "127.0.0.1:55432:5432"
     depends_on:
       db:
         condition: service_healthy
@@ -158,7 +164,7 @@ services:
       - ./db/conf:/etc/postgresql:ro
       - ./db/replications/physical/replica-entrypoint.sh:/replica-entrypoint.sh:ro
     ports:
-      - "55433:5432"
+      - "127.0.0.1:55433:5432"
 
   # Travel Planner API (Node.js + Express)
   web:
@@ -171,11 +177,12 @@ services:
     restart: unless-stopped
     init: true # коректна обробка сигналів і зомбі-процесів
     environment:
-      DATABASE_URL: postgres://${DB_USER:-traveler}:${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}@db:5432/${DB_NAME:-traveler}
+      # застосунок підключається ролью з мінімальними правами, а не суперкористувачем БД
+      DATABASE_URL: postgres://${APP_DB_USER:-traveler_app}:${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}@db:5432/${DB_NAME:-traveler}
       PG_POOL_MAX: ${PG_POOL_MAX:-20}
       PORT: 4567
     ports:
-      - "${APP_PORT:-4567}:4567"
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-4567}:4567"
     depends_on:
       db:
         condition: service_healthy
@@ -217,4 +224,4 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.28.77.0/24   # фіксована підмережа: на неї посилається pg_hba.conf
+        - subnet: ${DB_SUBNET:-172.28.77.0/24}   # фіксована підмережа: на неї посилається pg_hba.conf
