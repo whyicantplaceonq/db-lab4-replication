@@ -30,7 +30,7 @@ docker compose up --build       # web (API) + db (PostgreSQL 16), http://localho
 ## Запуск без Docker
 
 ```bash
-docker compose up -d db          # PostgreSQL на порту 5433, схема з docs/schema.sql
+docker compose up -d db          # PostgreSQL на порту 5433, схема з db/migrations/001_schema.sql
 npm install
 npm start                        # API на http://127.0.0.1:4567
 ```
@@ -55,7 +55,7 @@ npm run load      # навантаження: node scripts/load.mjs [users] [sec
 ## Структура
 
 ```
-docs/            schema.sql (схема БД), travel_api_swagger.json (OpenAPI), task.md (опис завдання)
+docs/            travel_api_swagger.json (OpenAPI), task.md (опис завдання)
 src/             app.js (маршрути, обробка помилок), validate.js, db.js, repo/ (SQL)
 scripts/         race.mjs, load.mjs, hurl.mjs
 tests/           *.hurl
@@ -88,7 +88,7 @@ docker-compose.yml
 (Docker-контейнер лише додав би накладні витрати, які оцінюються в наступній роботі).
 
 ```bash
-# PostgreSQL 16 встановлений локально, порт 5432, роль/БД traveler (пароль traveler), схема з docs/schema.sql
+# PostgreSQL 16 встановлений локально, порт 5432, роль/БД traveler (пароль traveler), схема з db/migrations/001_schema.sql
 DATABASE_URL=postgres://traveler:traveler@127.0.0.1:5432/traveler npm start
 
 cd tests/performance-tests

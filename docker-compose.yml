@@ -1,22 +1,26 @@
-# TravelerAPI: API (web) + PostgreSQL (db). Запуск: cp .env.example .env && docker compose up --build
+# TravelerAPI: API (web) + PostgreSQL (db, master) + репліки. Запуск: cp .env.example .env && docker compose up --build
 # Пароль і параметри беруться з .env; у цьому файлі секретів немає.
-name: travel_planner
+# Режим реплікації вибирають змінні COMPOSE_PROFILES і DB_CONF (див. README, розділ «Реплікація»).
+name: travel_planner_repl
 
 services:
-  # PostgreSQL 16 - та сама мажорна версія, що в baseline (лаб 2)
+  # Master (publisher). Режим реплікації задає файл db/conf/${DB_CONF}.conf
   db:
-    image: postgres:16-alpine
-    container_name: travel_planner_db
+    image: postgres:18-alpine
+    container_name: repl_db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME:-traveler}
       POSTGRES_USER: ${DB_USER:-traveler}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
     volumes:
-      # іменований том зберігає дані між перезапусками
-      - pgdata:/var/lib/postgresql/data
-      # схема створюється при першому старті порожнього тому
-      - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      # postgres:18+ тримає PGDATA у підкаталозі /var/lib/postgresql/18/docker, том монтується на /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+      - ./db/conf:/etc/postgresql:ro
+      # при першому старті порожнього тому: міграції, потім сценарії реплікації
+      - ./db/migrations:/docker-entrypoint-migrations:ro
+      - ./db/replications/common:/docker-entrypoint-initdb.d:ro
     networks:
       - backend
     healthcheck:
@@ -44,8 +48,8 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runtime
-    image: travel_planner_web:latest
-    container_name: travel_planner_web
+    image: travel_planner_repl_web:latest
+    container_name: repl_web
     restart: unless-stopped
     init: true # коректна обробка сигналів і зомбі-процесів
     environment:
@@ -90,3 +94,6 @@ volumes:
 networks:
   backend:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.77.0/24   # фіксована підмережа: на неї посилається pg_hba.conf
