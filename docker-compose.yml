@@ -166,6 +166,54 @@ services:
     ports:
       - "127.0.0.1:55433:5432"
 
+  # PgCat: пул з'єднань і розділення читання/запису між master і репліками (профіль pgcat, режим pgcat у scripts/mode.mjs).
+  # Застосунок підключається до pgcat:6432 замість db:5432 (змінні APP_DB_HOST/APP_DB_PORT).
+  pgcat:
+    profiles: ["pgcat"]
+    image: ghcr.io/postgresml/pgcat:latest
+    container_name: repl_pgcat
+    restart: unless-stopped
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        sed -e "s|@DB_NAME@|$$DB_NAME|g" -e "s|@APP_DB_USER@|$$APP_DB_USER|g"
+        -e "s|@APP_DB_PASSWORD@|$$APP_DB_PASSWORD|g" -e "s|@PGCAT_ADMIN_PASSWORD@|$$PGCAT_ADMIN_PASSWORD|g"
+        /templates/pgcat.toml.tpl > /tmp/pgcat.toml && exec pgcat /tmp/pgcat.toml
+    environment:
+      DB_NAME: ${DB_NAME:-traveler}
+      APP_DB_USER: ${APP_DB_USER:-traveler_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
+      PGCAT_ADMIN_PASSWORD: ${PGCAT_ADMIN_PASSWORD:?Задайте PGCAT_ADMIN_PASSWORD у файлі .env}
+    volumes:
+      - ./db/pgcat:/templates:ro
+    tmpfs:
+      - /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+      replica1:
+        condition: service_healthy
+      replica2:
+        condition: service_healthy
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: "${PGCAT_CPUS:-2.0}"
+          memory: 1g
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   # Travel Planner API (Node.js + Express)
   web:
     build:
@@ -178,7 +226,7 @@ services:
     init: true # коректна обробка сигналів і зомбі-процесів
     environment:
       # застосунок підключається ролью з мінімальними правами, а не суперкористувачем БД
-      DATABASE_URL: postgres://${APP_DB_USER:-traveler_app}:${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}@db:5432/${DB_NAME:-traveler}
+      DATABASE_URL: postgres://${APP_DB_USER:-traveler_app}:${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}@${APP_DB_HOST:-db}:${APP_DB_PORT:-5432}/${DB_NAME:-traveler}
       PG_POOL_MAX: ${PG_POOL_MAX:-20}
       PORT: 4567
     ports:
