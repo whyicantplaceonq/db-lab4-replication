@@ -25,10 +25,16 @@ import { phaseThresholds, buildSummary } from '../utils/phases.js';
 
 const PEAK = Number(__ENV.PEAK_VUS || 1000);
 
+// За завданням 5m + 10m + 5m. Для серії вимірювань реплікації профіль скорочено змінними
+// RAMP_MINUTES / HOLD_MINUTES / DOWN_MINUTES (VU і сценарій користувача ті самі).
+const RAMP = __ENV.RAMP_MINUTES || 5;
+const HOLD = __ENV.HOLD_MINUTES || 10;
+const DOWN = __ENV.DOWN_MINUTES || 5;
+
 export const stages = [
-  { duration: '5m', target: PEAK },   // Наростання
-  { duration: '10m', target: PEAK },  // Утримання навантаження
-  { duration: '5m', target: 0 },      // Зниження
+  { duration: `${RAMP}m`, target: PEAK },   // Наростання
+  { duration: `${HOLD}m`, target: PEAK },   // Утримання навантаження
+  { duration: `${DOWN}m`, target: 0 },      // Зниження
 ];
 
 export const options = {

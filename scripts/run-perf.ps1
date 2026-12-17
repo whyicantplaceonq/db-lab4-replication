@@ -26,9 +26,10 @@ if (-not $KeepData) {
   }
 }
 $mon = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot 'sysmon.ps1'), '-Out', "$ReportDir\$Test-sysmon.csv"
-$dmon = $null
+$dmon = $null; $rmon = $null
 if ($Docker) {
   $dmon = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot 'dockermon.ps1'), '-Out', "$ReportDir\$Test-dockerstats.csv"
+  $rmon = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot 'replmon.ps1'), '-Out', "$ReportDir\$Test-repl.csv"
 }
 try {
   $started = Get-Date
@@ -38,6 +39,7 @@ try {
 } finally {
   Stop-Process -Id $mon.Id -Force -ErrorAction SilentlyContinue
   if ($dmon) { Stop-Process -Id $dmon.Id -Force -ErrorAction SilentlyContinue }
+  if ($rmon) { Stop-Process -Id $rmon.Id -Force -ErrorAction SilentlyContinue }
   [void][Win.Power]::SetThreadExecutionState([uint32]2147483648)  # ES_CONTINUOUS: скасувати запит
 }
 
