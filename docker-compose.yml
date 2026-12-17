@@ -13,6 +13,8 @@ services:
       POSTGRES_DB: ${DB_NAME:-traveler}
       POSTGRES_USER: ${DB_USER:-traveler}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
+      REPL_USER: ${REPL_USER:-repuser}
+      REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
       # клієнтські сесії всередині контейнера (скрипти ініціалізації) не чекають на синхронну репліку,
       # якої ще не існує на момент першого старту (див. режим sync)
       PGOPTIONS: "-c synchronous_commit=local"
@@ -58,6 +60,8 @@ services:
       POSTGRES_DB: ${DB_NAME:-traveler}
       POSTGRES_USER: ${DB_USER:-traveler}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
+      REPL_USER: ${REPL_USER:-repuser}
+      REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
     command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
     volumes:
       - pgdata_replica:/var/lib/postgresql
@@ -106,6 +110,8 @@ services:
       # на репліці ці змінні лише для скриптів і healthcheck (БД і ролі приходять з master через pg_basebackup)
       POSTGRES_USER: ${DB_USER:-traveler}
       POSTGRES_DB: ${DB_NAME:-traveler}
+      REPL_USER: ${REPL_USER:-repuser}
+      REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
     volumes:
       - pgdata_replica1:/var/lib/postgresql
       - ./db/conf:/etc/postgresql:ro
@@ -145,6 +151,8 @@ services:
       DB_CONF: ${DB_CONF:-physical}
       POSTGRES_USER: ${DB_USER:-traveler}
       POSTGRES_DB: ${DB_NAME:-traveler}
+      REPL_USER: ${REPL_USER:-repuser}
+      REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
     volumes:
       - pgdata_replica2:/var/lib/postgresql
       - ./db/conf:/etc/postgresql:ro

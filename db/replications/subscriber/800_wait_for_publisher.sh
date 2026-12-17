@@ -2,7 +2,7 @@
 set -euo pipefail
 
 echo "Waiting for publisher to be ready..."
-until pg_isready -h db -p 5432 -U repuser -d traveler; do
+until pg_isready -h db -p 5432 -U "${REPL_USER}" -d "${POSTGRES_DB}"; do
   echo "Publisher not ready, waiting..."
   sleep 2
 done
