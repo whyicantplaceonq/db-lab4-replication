@@ -88,6 +88,67 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Фізичні репліки (hot standby), створюються pg_basebackup при першому старті.
+  # replica1 – профіль physical, replica2 – профіль replica2 (додається до physical, див. scripts/mode.mjs)
+  replica1: &replica
+    profiles: ["physical"]
+    image: postgres:18-alpine
+    container_name: repl_replica1
+    restart: unless-stopped
+    user: postgres
+    entrypoint: ["/replica-entrypoint.sh"]
+    environment:
+      REPLICA_NAME: replica1
+      DB_CONF: ${DB_CONF:-physical}
+      # на репліці ці змінні лише для скриптів і healthcheck (БД і ролі приходять з master через pg_basebackup)
+      POSTGRES_USER: ${DB_USER:-traveler}
+      POSTGRES_DB: ${DB_NAME:-traveler}
+    volumes:
+      - pgdata_replica1:/var/lib/postgresql
+      - ./db/conf:/etc/postgresql:ro
+      - ./db/replications/physical/replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    ports:
+      - "55432:5432"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-traveler} -d ${DB_NAME:-traveler}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${DB_CPUS:-4.0}"
+          memory: ${DB_MEMORY:-4g}
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  replica2:
+    <<: *replica
+    profiles: ["replica2"]
+    container_name: repl_replica2
+    environment:
+      REPLICA_NAME: replica2
+      DB_CONF: ${DB_CONF:-physical}
+      POSTGRES_USER: ${DB_USER:-traveler}
+      POSTGRES_DB: ${DB_NAME:-traveler}
+    volumes:
+      - pgdata_replica2:/var/lib/postgresql
+      - ./db/conf:/etc/postgresql:ro
+      - ./db/replications/physical/replica-entrypoint.sh:/replica-entrypoint.sh:ro
+    ports:
+      - "55433:5432"
+
   # Travel Planner API (Node.js + Express)
   web:
     build:
@@ -137,6 +198,8 @@ services:
 volumes:
   pgdata:
   pgdata_replica:
+  pgdata_replica1:
+  pgdata_replica2:
 
 networks:
   backend:
