@@ -20,7 +20,53 @@ services:
       - ./db/conf:/etc/postgresql:ro
       # при першому старті порожнього тому: міграції, потім сценарії реплікації
       - ./db/migrations:/docker-entrypoint-migrations:ro
+      - ./db/replications/publisher:/docker-entrypoint-replications:ro
       - ./db/replications/common:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-traveler} -d ${DB_NAME:-traveler}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "${DB_CPUS:-4.0}"
+          memory: ${DB_MEMORY:-4g}
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Slave (subscriber) логічної реплікації: профіль logical
+  db_sub:
+    profiles: ["logical"]
+    image: postgres:18-alpine
+    container_name: repl_replica
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-traveler}
+      POSTGRES_USER: ${DB_USER:-traveler}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Задайте DB_PASSWORD у файлі .env}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
+    volumes:
+      - pgdata_replica:/var/lib/postgresql
+      - ./db/conf:/etc/postgresql:ro
+      - ./db/migrations:/docker-entrypoint-migrations:ro
+      - ./db/replications/subscriber:/docker-entrypoint-replications:ro
+      - ./db/replications/common:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "55432:5432"
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - backend
     healthcheck:
@@ -90,6 +136,7 @@ services:
 
 volumes:
   pgdata:
+  pgdata_replica:
 
 networks:
   backend:
