@@ -42,3 +42,19 @@
 - Підставити посилання на віддалений репозиторій (репозиторій не створювався й нічого не надсилалось).
 - Звірити з викладачем неузгодженості шаблону (див. `README.md`).
 - Звіт лежить локально у `БД/ZVIT/`, у репозиторій не входить.
+
+## Реплікація PostgreSQL (ЛР4)
+
+Результати вимірювань і перевірок: [replication-summary.md](replication-summary.md) (таблиці k6, вартість COMMIT), журнали в [replication/](replication/).
+
+| Перевірка | Результат | Журнал |
+|---|---|---|
+| Логічна реплікація: однакові дані на master і репліці | збігаються кількість рядків і md5 | `replication/logical-data.txt` |
+| Логічна реплікація: DDL не переноситься | колонка, додана на master, зупиняє застосування змін до ручного виправлення | `replication/logical-ddl-limitation.txt` |
+| Фізична реплікація: запис у репліку, DDL | запис відхилено (read-only), DDL з'являється автоматично | `replication/physical-status.txt`, `physical-data.txt` |
+| Синхронна: відмова реплік | одна репліка зупинена - запис проходить, обидві - `COMMIT` блокується | `replication/sync-stall.txt` |
+| Hurl у кожному режимі | 78/78 | `replication/hurl-modes.txt`, `final-check.txt` |
+| Безпека | усі перевірки пройдено; перша версія виправлення шлюзу мережі мала помилку, знайдену цим же скриптом | `replication/security-check.txt` |
+| PgCat: Hurl 20 прогонів | async 0/20, sync 18/20, remote_apply ANY 1 19/20, remote_apply ANY 2 20/20 | `replication/pgcat-*.txt` |
+| PgCat: k6 smoke | пройдено в усіх режимах | `replication/pgcat-smoke.txt` |
+
