@@ -16,6 +16,7 @@ services:
       REPL_USER: ${REPL_USER:-repuser}
       REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
       DB_SUBNET: ${DB_SUBNET:-172.28.77.0/24}
+      DB_IP_RANGE: ${DB_IP_RANGE:-172.28.77.128/25}
       APP_DB_USER: ${APP_DB_USER:-traveler_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
       # клієнтські сесії всередині контейнера (скрипти ініціалізації) не чекають на синхронну репліку,
@@ -66,6 +67,7 @@ services:
       REPL_USER: ${REPL_USER:-repuser}
       REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
       DB_SUBNET: ${DB_SUBNET:-172.28.77.0/24}
+      DB_IP_RANGE: ${DB_IP_RANGE:-172.28.77.128/25}
       APP_DB_USER: ${APP_DB_USER:-traveler_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
     command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
@@ -272,4 +274,7 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: ${DB_SUBNET:-172.28.77.0/24}   # фіксована підмережа: на неї посилається pg_hba.conf
+        - subnet: ${DB_SUBNET:-172.28.77.0/24}   # фіксована підмережа
+          # контейнери отримують адреси лише з цього діапазону, шлюз (.1) лишається поза ним: з'єднання через
+          # опублікований порт хоста приходять з адреси шлюзу й не підпадають під правила для контейнерів у pg_hba.conf
+          ip_range: ${DB_IP_RANGE:-172.28.77.128/25}

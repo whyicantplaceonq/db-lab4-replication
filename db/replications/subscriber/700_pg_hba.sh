@@ -5,6 +5,6 @@ gateway="${DB_SUBNET%.*}.1/32"
 cat > "${PGDATA}/pg_hba.conf" <<HBA
 # TYPE  DATABASE        USER              ADDRESS          METHOD
 local   all             all                                trust
-host    ${POSTGRES_DB}  ${APP_DB_USER}    ${DB_SUBNET}     scram-sha-256
+host    ${POSTGRES_DB}  ${APP_DB_USER}    ${DB_IP_RANGE}   scram-sha-256
 host    ${POSTGRES_DB}  ${POSTGRES_USER}  ${gateway}       scram-sha-256
 HBA

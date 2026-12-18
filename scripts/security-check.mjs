@@ -22,7 +22,7 @@ check('усі опубліковані порти прив’язані лише
 
 head('2. Доступність портів із зовнішньої адреси хоста (не loopback)');
 const lan = Object.values(networkInterfaces()).flat().find((i) => i.family === 'IPv4' && !i.internal && !i.address.startsWith('172.2'))?.address;
-console.log(`адреса хоста в мережі: ${lan ?? 'не знайдено'}`);
+console.log(`адреса хоста в мережі: ${lan ? '<адреса приховано>' : 'не знайдено'}`);
 const probe = (host, port) => new Promise((res) => {
   const s = net.connect({ host, port, timeout: 1500 }, () => { s.destroy(); res(true); });
   s.on('error', () => res(false)); s.on('timeout', () => { s.destroy(); res(false); });
@@ -30,7 +30,7 @@ const probe = (host, port) => new Promise((res) => {
 for (const port of [5432, 55432, 55433, 4567]) {
   const lo = await probe('127.0.0.1', port);
   const ext = lan ? await probe(lan, port) : false;
-  if (lo || ext) check(`порт ${port}: loopback ${lo ? 'відкритий' : 'закритий'}, ${lan} ${ext ? 'ВІДКРИТИЙ' : 'недоступний'}`, !ext);
+  if (lo || ext) check(`порт ${port}: loopback ${lo ? 'відкритий' : 'закритий'}, адреса хоста в мережі ${ext ? 'ВІДКРИТИЙ' : 'недоступний'}`, !ext);
 }
 
 head('3. pg_hba.conf на master');
