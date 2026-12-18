@@ -17,6 +17,7 @@ services:
       REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
       DB_SUBNET: ${DB_SUBNET:-172.28.77.0/24}
       DB_IP_RANGE: ${DB_IP_RANGE:-172.28.77.128/25}
+      DB_GATEWAY: ${DB_GATEWAY:-172.28.77.1}
       APP_DB_USER: ${APP_DB_USER:-traveler_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
       # клієнтські сесії всередині контейнера (скрипти ініціалізації) не чекають на синхронну репліку,
@@ -68,6 +69,7 @@ services:
       REPL_PASSWORD: ${REPL_PASSWORD:?Задайте REPL_PASSWORD у файлі .env}
       DB_SUBNET: ${DB_SUBNET:-172.28.77.0/24}
       DB_IP_RANGE: ${DB_IP_RANGE:-172.28.77.128/25}
+      DB_GATEWAY: ${DB_GATEWAY:-172.28.77.1}
       APP_DB_USER: ${APP_DB_USER:-traveler_app}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Задайте APP_DB_PASSWORD у файлі .env}
     command: ["postgres", "-c", "config_file=/etc/postgresql/${DB_CONF:-baseline}.conf"]
@@ -278,3 +280,4 @@ networks:
           # контейнери отримують адреси лише з цього діапазону, шлюз (.1) лишається поза ним: з'єднання через
           # опублікований порт хоста приходять з адреси шлюзу й не підпадають під правила для контейнерів у pg_hba.conf
           ip_range: ${DB_IP_RANGE:-172.28.77.128/25}
+          gateway: ${DB_GATEWAY:-172.28.77.1}   # без явного gateway Docker бере першу адресу ip_range (.128), тобто шлюз опинився б серед контейнерів

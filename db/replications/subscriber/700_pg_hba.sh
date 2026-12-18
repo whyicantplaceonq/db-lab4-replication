@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # pg_hba.conf репліки (логічної): те саме правило, що на master, але без правил реплікації.
 set -euo pipefail
-gateway="${DB_SUBNET%.*}.1/32"
+gateway="${DB_GATEWAY}/32"
 cat > "${PGDATA}/pg_hba.conf" <<HBA
 # TYPE  DATABASE        USER              ADDRESS          METHOD
 local   all             all                                trust

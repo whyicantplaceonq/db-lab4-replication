@@ -3,7 +3,7 @@
 # Дозволено лише адреси контейнерів compose-мережі (DB_IP_RANGE, без шлюзу) і лише потрібним ролям; адміністратор БД – тільки з шлюзу
 # мережі (це підключення з хоста через опублікований порт 127.0.0.1) і через локальний сокет усередині контейнера.
 set -euo pipefail
-gateway="${DB_SUBNET%.*}.1/32"
+gateway="${DB_GATEWAY}/32"
 cat > "${PGDATA}/pg_hba.conf" <<HBA
 # TYPE  DATABASE        USER              ADDRESS          METHOD
 local   all             all                                trust
