@@ -1,5 +1,6 @@
 # TravelerAPI
 
+Репозиторій лабораторної 4: https://github.com/whyicantplaceonq/db-lab4-replication
 Лабораторна 4: реплікація PostgreSQL (логічна, фізична, синхронна, дві репліки, PgCat, безпека).
 Основа: лаб. 3 (Docker) - https://github.com/whyicantplaceonq/db-lab3-docker,
 лаб. 2 (k6) - https://github.com/whyicantplaceonq/db-lab2-k6-performance,
