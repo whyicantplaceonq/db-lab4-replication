@@ -1,0 +1,16 @@
+$ cd tests/performance-tests && /d/lab/БД/.tools/k6/k6-v2.4.0-windows-amd64/k6.exe run --quiet tests/smoke-test.js 2>&1 | grep -E 'checks|http_req_failed|http_req_duration|THRESHOLDS|✓|✗' | head -14
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ Health check" source=console
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ List travel plans" source=console
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ Create travel plan" source=console
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ Read travel plan" source=console
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ Add location" source=console
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ Update travel plan" source=console
+time="2026-12-18T08:01:31+02:00" level=info msg="  ✓ Delete travel plan" source=console
+time="2026-12-18T08:01:57+02:00" level=info msg="  ✓ If all checks passed → proceed with load testing" source=console
+time="2026-12-18T08:01:57+02:00" level=info msg="  ✗ If checks failed → fix issues before load testing" source=console
+  █ THRESHOLDS 
+    ✓ 'rate==0' rate=0.00%
+    checks
+    ✓ 'rate>0.90' rate=100.00%
+    http_req_duration
+

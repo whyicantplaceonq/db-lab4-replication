@@ -1,0 +1,1 @@
+time,application_name,state,sync_state,lag_bytes,write_lag_ms,flush_lag_ms,replay_lag_ms

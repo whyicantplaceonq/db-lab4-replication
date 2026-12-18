@@ -1,0 +1,3 @@
+repl_db        travel_plans: 2885 рядків, md5 3edbc9ec90fd2642307be705b1cc61cc | locations: 18507 рядків, md5 e0421c560a15484a43ae6eda01bac718
+repl_replica   travel_plans: 2885 рядків, md5 3edbc9ec90fd2642307be705b1cc61cc | locations: 18507 рядків, md5 e0421c560a15484a43ae6eda01bac718
+ОДНАКОВО: усі вузли містять ті самі дані

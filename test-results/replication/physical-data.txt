@@ -1,0 +1,30 @@
+$ PGPASSWORD=$PW /d/lab/pgsql/bin/psql.exe -h 127.0.0.1 -p 5432 -U traveler -d traveler -c "select 'port 5432' as node, (select count(*) from travel_plans) as plans, (select count(*) from locations) as locations, (select md5(string_agg(t::text, '|' order by id)) from travel_plans t) as plans_md5, (select md5(string_agg(l::text, '|' order by id)) from locations l) as locations_md5"
+   node    | plans | locations |            plans_md5             |          locations_md5           
+-----------+-------+-----------+----------------------------------+----------------------------------
+ port 5432 |     4 |        12 | e0d3fb66f1de67683c46e35264159e3d | 3c5bb3f9db7949907fa60fe87684bfca
+(1 �����)
+
+
+$ PGPASSWORD=$PW /d/lab/pgsql/bin/psql.exe -h 127.0.0.1 -p 55432 -U traveler -d traveler -c "select 'port 55432' as node, (select count(*) from travel_plans) as plans, (select count(*) from locations) as locations, (select md5(string_agg(t::text, '|' order by id)) from travel_plans t) as plans_md5, (select md5(string_agg(l::text, '|' order by id)) from locations l) as locations_md5"
+    node    | plans | locations |            plans_md5             |          locations_md5           
+------------+-------+-----------+----------------------------------+----------------------------------
+ port 55432 |     4 |        12 | e0d3fb66f1de67683c46e35264159e3d | 3c5bb3f9db7949907fa60fe87684bfca
+(1 �����)
+
+
+$ node scripts/compare-db.mjs repl_db repl_replica1
+repl_db        travel_plans: 4 рядків, md5 e0d3fb66f1de67683c46e35264159e3d | locations: 12 рядків, md5 3c5bb3f9db7949907fa60fe87684bfca
+repl_replica1  travel_plans: 4 рядків, md5 e0d3fb66f1de67683c46e35264159e3d | locations: 12 рядків, md5 3c5bb3f9db7949907fa60fe87684bfca
+ОДНАКОВО: усі вузли містять ті самі дані
+
+# DDL на master автоматично з'являється на репліці
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -c "alter table travel_plans add column ddl_test int"
+ALTER TABLE
+
+$ docker exec repl_replica1 psql -U traveler -d traveler -c "select column_name from information_schema.columns where table_name='travel_plans' and column_name='ddl_test'"
+ column_name 
+-------------
+ ddl_test
+(1 row)
+
+

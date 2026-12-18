@@ -1,0 +1,37 @@
+$ node scripts/hurl.mjs 4567   # режим baseline
+Executed requests: 78 (119.3/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+
+$ node scripts/hurl.mjs 4567   # режим logical
+Executed requests: 78 (221.6/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+
+$ node scripts/hurl.mjs 4567   # режим physical
+Executed requests: 78 (212.0/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+
+$ node scripts/hurl.mjs 4567   # режим sync2
+Executed requests: 78 (185.3/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+
+$ node scripts/hurl.mjs 4567   # режим apply2
+Executed requests: 78 (200.5/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+
+$ node scripts/hurl.mjs 4567 (20 прогонів)   # режим pgcat
+прогонів без помилок: 0 з 20, з помилками: 20
+
+$ node scripts/hurl.mjs 4567 (20 прогонів)   # режим pgcat-sync
+прогонів без помилок: 18 з 20, з помилками: 2
+
+$ node scripts/hurl.mjs 4567 (20 прогонів)   # режим pgcat-apply
+прогонів без помилок: 19 з 20, з помилками: 1
+
+$ node scripts/hurl.mjs 4567 (20 прогонів)   # режим pgcat-apply-all
+прогонів без помилок: 20 з 20, з помилками: 0
+

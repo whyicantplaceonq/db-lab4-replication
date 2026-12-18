@@ -1,0 +1,13 @@
+$ docker version --format 'Docker Engine {{.Server.Version}} ({{.Server.Os}}/{{.Server.Arch}})'
+Docker Engine 29.10.1 (linux/amd64)
+
+$ docker compose version
+Docker Compose version v5.8.1
+
+$ docker image ls --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}' | grep -E 'REPOSITORY|postgres|pgcat|travel_planner_repl'
+REPOSITORY                                             TAG         SIZE
+travel_planner_repl_web                                latest      259MB
+postgres                                               16-alpine   435MB
+postgres                                               18-alpine   449MB
+ghcr.io/postgresml/pgcat                               latest      223MB
+

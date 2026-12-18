@@ -1,0 +1,14 @@
+Success /tests/crud.hurl (6 request(s) in 55 ms)
+error: Assert failure
+   --> /tests/management.hurl:77:0
+    |
+    | GET {{host}}/api/travel-plans/{{location_plan_id}}
+    | ...
+ 77 | jsonpath "$.locations" count == 3
+    |   actual:   integer <2>
+    |   expected: integer <3>
+    |
+
+error: Assert failure
+   --> /tests/management.hurl:80:0
+    |

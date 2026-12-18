@@ -1,0 +1,24 @@
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -x -c "select application_name, state, sync_state, replay_lag from pg_stat_replication"
+-[ RECORD 1 ]----+----------------
+application_name | replica1
+state            | streaming
+sync_state       | async
+replay_lag       | 00:00:00.002957
+
+
+$ docker exec repl_replica1 psql -U traveler -d traveler -c "select pg_is_in_recovery()" -c "select status, sender_host, slot_name from pg_stat_wal_receiver"
+ pg_is_in_recovery 
+-------------------
+ t
+(1 row)
+
+  status   | sender_host |   slot_name   
+-----------+-------------+---------------
+ streaming | db          | replica1_slot
+(1 row)
+
+
+# репліка доступна лише для читання
+$ docker exec repl_replica1 psql -U traveler -d traveler -c "delete from locations"
+ERROR:  cannot execute DELETE in a read-only transaction
+

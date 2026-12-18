@@ -1,0 +1,124 @@
+     █ New User Journey
+
+       ✓ status is one of [200]
+       ✓ API is healthy
+       ✓ status is healthy
+
+       █ Browse examples
+
+         ✓ status is one of [200]
+         ✓ plans list retrieved
+         ✓ response is array
+         ✓ plan retrieved successfully
+         ✓ plan has locations array
+
+       █ Create first plan
+
+         ✓ status is one of [201]
+         ✓ plan created successfully
+         ✓ plan has valid UUID
+         ✓ plan has version 1
+         ✓ status is one of [200]
+         ✓ plan retrieved successfully
+         ✓ plan has locations array
+
+         █ Add locations gradually
+
+           ✓ status is one of [201]
+           ✓ location created successfully
+           ✓ location has visit_order
+           ✓ location linked to plan
+           ✓ status is one of [200]
+           ✓ plan retrieved successfully
+           ✓ plan has locations array
+
+         █ Fix mistakes
+
+           ✓ status is one of [200,409]
+           ✗ plan updated successfully
+            ↳  59% — ✓ 4019 / ✗ 2721
+           ✗ version incremented
+            ↳  59% — ✓ 4019 / ✗ 2721
+
+     █ Experienced User Journey
+
+       █ View my plans
+
+         ✓ status is one of [200]
+         ✓ plans list retrieved
+         ✓ response is array
+         ✓ status is one of [201]
+         ✓ plan created successfully
+         ✓ plan has valid UUID
+         ✓ plan has version 1
+         ✓ plan retrieved successfully
+         ✓ plan has locations array
+
+         █ Add new locations
+
+           ✓ status is one of [201]
+           ✓ location created successfully
+           ✓ location has visit_order
+           ✓ location linked to plan
+
+         █ Update plan details
+
+           ✓ status is one of [200,409]
+           ✗ plan updated successfully
+            ↳  72% — ✓ 8075 / ✗ 3090
+           ✗ version incremented
+            ↳  72% — ✓ 8075 / ✗ 3090
+
+         █ Update existing locations
+
+           ✓ status is one of [200,409]
+           ✗ location updated successfully
+            ↳  75% — ✓ 11446 / ✗ 3752
+           ✗ location version incremented
+            ↳  75% — ✓ 11446 / ✗ 3752
+
+         █ Remove unnecessary
+
+           ✓ status is one of [204,404]
+           ✓ location deleted (or already gone)
+
+     █ Browser Journey
+
+       ✓ status is one of [200]
+       ✓ plans list retrieved
+       ✓ response is array
+       ✓ plan retrieved successfully
+       ✓ plan has locations array
+
+     actions_per_session............: avg=9.596376  min=2        med=8      max=18      p(90)=16      p(95)=17      p(99)=18      
+   ✓ api_errors.....................: 0.00%   ✓ 0          ✗ 217118
+     checks.........................: 97.27%  ✓ 682473     ✗ 19126 
+     data_received..................: 1.3 GB  4.0 MB/s
+     data_sent......................: 49 MB   155 kB/s
+     group_duration.................: avg=5.42s     min=2.26ms   med=4.85s  max=25.62s  p(90)=13.36s  p(95)=16.13s  p(99)=19.34s  
+     http_req_blocked...............: avg=2.63µs    min=0s       med=0s     max=1.9ms   p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_connecting............: avg=2.17µs    min=0s       med=0s     max=1.9ms   p(90)=0s      p(95)=0s      p(99)=0s      
+   ✓ http_req_duration..............: avg=3.12ms    min=0s       med=2.11ms max=92.86ms p(90)=5.36ms  p(95)=6.84ms  p(99)=20.11ms 
+       { expected_response:true }...: avg=3.12ms    min=0s       med=2.11ms max=92.86ms p(90)=5.36ms  p(95)=6.84ms  p(99)=20.11ms 
+   ✓ http_req_failed................: 0.00%   ✓ 0          ✗ 217118
+     http_req_receiving.............: avg=36.18µs   min=0s       med=0s     max=48.68ms p(90)=0s      p(95)=514.4µs p(99)=537.79µs
+     http_req_sending...............: avg=1.79µs    min=0s       med=0s     max=5.85ms  p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_tls_handshaking.......: avg=0s        min=0s       med=0s     max=0s      p(90)=0s      p(95)=0s      p(99)=0s      
+     http_req_waiting...............: avg=3.08ms    min=0s       med=2.1ms  max=92.86ms p(90)=5.31ms  p(95)=6.82ms  p(99)=20.03ms 
+     http_reqs......................: 217118  681.252809/s
+     iteration_duration.............: avg=10.89s    min=903.57ms med=8.58s  max=25.62s  p(90)=18s     p(95)=19.08s  p(99)=20.82s  
+     iterations.....................: 22625   70.990635/s
+     optimistic_lock_conflicts......: 100.00% ✓ 9563       ✗ 0     
+     session_completion_rate........: 100.00% ✓ 22625      ✗ 0     
+     session_duration_seconds.......: avg=10.894884 min=0.904    med=8.59   max=25.629  p(90)=18.0066 p(95)=19.0888 p(99)=20.82452
+     user_type_distribution.........: 22625   70.990635/s
+     vus............................: 1       min=1        max=1000
+     vus_max........................: 1000    min=1000     max=1000
+  Per-phase (60s), latency in ms
+  phase  from_s   VUs   reqs     rps    avg    p50    p95    p99    max  fail%
+      0       0   500  27037   450.6    2.9    2.1    6.2   16.7   60.2   0.00
+      1      60  1000  52814   880.2    3.3    2.5    7.3   20.7   77.7   0.00
+      2     120  1000  52935   882.3    3.1    2.1    7.1   20.8   58.8   0.00
+      3     180  1000  52583   876.4    3.2    2.1    7.3   23.3   92.9   0.00
+      4     240   500  31311   521.9    2.9    2.1    6.2   14.6   83.8   0.00
+      5     300     0    438     7.3    2.6    2.1    5.2    6.1   12.3   0.00

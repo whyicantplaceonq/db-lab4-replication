@@ -1,0 +1,19 @@
+$ PGPASSWORD=$PW /d/lab/pgsql/bin/psql.exe -h 127.0.0.1 -p 5432 -U traveler -d traveler -c "select 'port 5432' as node, (select count(*) from travel_plans) as plans, (select count(*) from locations) as locations, (select md5(string_agg(t::text, '|' order by id)) from travel_plans t) as plans_md5, (select md5(string_agg(l::text, '|' order by id)) from locations l) as locations_md5"
+   node    | plans | locations |            plans_md5             |          locations_md5           
+-----------+-------+-----------+----------------------------------+----------------------------------
+ port 5432 |     4 |        12 | 7fb59f22f787b7b920e8df671cd9e680 | 4e9178ab3085333552e9b26a6cd7e5c3
+(1 �����)
+
+
+$ PGPASSWORD=$PW /d/lab/pgsql/bin/psql.exe -h 127.0.0.1 -p 55432 -U traveler -d traveler -c "select 'port 55432' as node, (select count(*) from travel_plans) as plans, (select count(*) from locations) as locations, (select md5(string_agg(t::text, '|' order by id)) from travel_plans t) as plans_md5, (select md5(string_agg(l::text, '|' order by id)) from locations l) as locations_md5"
+    node    | plans | locations |            plans_md5             |          locations_md5           
+------------+-------+-----------+----------------------------------+----------------------------------
+ port 55432 |     4 |        12 | 7fb59f22f787b7b920e8df671cd9e680 | 4e9178ab3085333552e9b26a6cd7e5c3
+(1 �����)
+
+
+$ node scripts/compare-db.mjs repl_db repl_replica
+repl_db        travel_plans: 4 рядків, md5 7fb59f22f787b7b920e8df671cd9e680 | locations: 12 рядків, md5 4e9178ab3085333552e9b26a6cd7e5c3
+repl_replica   travel_plans: 4 рядків, md5 7fb59f22f787b7b920e8df671cd9e680 | locations: 12 рядків, md5 4e9178ab3085333552e9b26a6cd7e5c3
+ОДНАКОВО: усі вузли містять ті самі дані
+

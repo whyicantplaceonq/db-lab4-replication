@@ -1,0 +1,46 @@
+# кворум ANY 1 з 2: зупиняємо replica1 – запис проходить
+$ docker stop repl_replica1
+repl_replica1
+
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -c '\timing on' -c "insert into travel_plans (title) values ('quorum ok')"
+Timing is on.
+INSERT 0 1
+Time: 8.027 ms
+
+# зупиняємо й replica2 – синхронних реплік немає, COMMIT чекає (через 4 с клієнт скасовує очікування сигналом SIGINT)
+$ docker stop repl_replica2
+repl_replica2
+
+$ cat ../lab4_evidence/stall.sh
+# виконується всередині контейнера master: синхронних реплік немає, COMMIT чекає; через 4 с клієнт надсилає SIGINT (скасування очікування)
+export PGOPTIONS=
+psql -U traveler -d traveler -c '\timing on' -c "insert into travel_plans (title) values ('stalled')" &
+p=$!
+sleep 4
+kill -INT $p
+wait $p
+
+$ docker exec -i repl_db sh -s < ../lab4_evidence/stall.sh
+Timing is on.
+INSERT 0 1
+Cancel request sent
+WARNING:  canceling wait for synchronous replication due to user request
+DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.
+Time: 4002.808 ms (00:04.003)
+
+# повертаємо репліки – запис знову швидкий
+$ docker start repl_replica1 repl_replica2
+repl_replica1
+repl_replica2
+
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -c '\timing on' -c "insert into travel_plans (title) values ('after restart')"
+Timing is on.
+INSERT 0 1
+Time: 4.978 ms
+
+$ node scripts/compare-db.mjs repl_db repl_replica1 repl_replica2
+repl_db        travel_plans: 9 рядків, md5 4cf3f882c026ca0b1206d2b07b3b1eec | locations: 12 рядків, md5 5e6f7638c8a99083758586293c4aaf75
+repl_replica1  travel_plans: 9 рядків, md5 4cf3f882c026ca0b1206d2b07b3b1eec | locations: 12 рядків, md5 5e6f7638c8a99083758586293c4aaf75
+repl_replica2  travel_plans: 9 рядків, md5 4cf3f882c026ca0b1206d2b07b3b1eec | locations: 12 рядків, md5 5e6f7638c8a99083758586293c4aaf75
+ОДНАКОВО: усі вузли містять ті самі дані
+

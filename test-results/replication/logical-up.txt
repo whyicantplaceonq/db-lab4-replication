@@ -1,0 +1,22 @@
+$ docker compose --profile '*' ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAME           IMAGE                            STATUS                    PORTS
+repl_db        postgres:18-alpine               Up 27 seconds (healthy)   127.0.0.1:5432->5432/tcp
+repl_replica   postgres:18-alpine               Up 21 seconds (healthy)   127.0.0.1:55432->5432/tcp
+repl_web       travel_planner_repl_web:latest   Up 21 seconds (healthy)   127.0.0.1:4567->4567/tcp
+
+$ docker logs repl_replica 2>&1 | grep -E 'Applying SQL|Running SH|CREATE SUBSCRIPTION|apply worker for subscription|synchronization worker for subscription' | cut -c1-160 | head -14
+Applying SQL: /docker-entrypoint-migrations/001_schema.sql
+Running SH: /docker-entrypoint-migrations/002_app_role.sh
+Applying SQL: /docker-entrypoint-replications/900_create_subscription.sql
+CREATE SUBSCRIPTION
+2026-12-17 21:56:10.839 GMT [78] @  LOG:  logical replication apply worker for subscription "tp_sub" has started
+Running SH: /docker-entrypoint-replications/700_pg_hba.sh
+Running SH: /docker-entrypoint-replications/800_wait_for_publisher.sh
+2026-12-17 21:56:10.856 GMT [85] @  LOG:  logical replication table synchronization worker for subscription "tp_sub", table "travel_plans" has started
+2026-12-17 21:56:10.867 GMT [87] @  LOG:  logical replication table synchronization worker for subscription "tp_sub", table "locations" has started
+2026-12-17 21:56:11.688 GMT [105] @  LOG:  logical replication apply worker for subscription "tp_sub" has started
+2026-12-17 21:56:11.700 GMT [106] @  LOG:  logical replication table synchronization worker for subscription "tp_sub", table "travel_plans" has started
+2026-12-17 21:56:11.711 GMT [107] @  LOG:  logical replication table synchronization worker for subscription "tp_sub", table "locations" has started
+2026-12-17 21:56:11.898 GMT [106] @  LOG:  logical replication table synchronization worker for subscription "tp_sub", table "travel_plans" has finished
+2026-12-17 21:56:11.909 GMT [107] @  LOG:  logical replication table synchronization worker for subscription "tp_sub", table "locations" has finished
+

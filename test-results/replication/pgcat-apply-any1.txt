@@ -1,0 +1,29 @@
+# режим pgcat-apply: API → pgcat:6432 → master (запис) / репліки (читання)
+Hurl, 20 прогонів по 78 запитів через PgCat: без помилок 19, з помилками 1
+$ for n in repl_db repl_replica1 repl_replica2; do echo "--- $n"; docker exec $n psql -U traveler -d traveler -At -F ' | ' -c "select relname, coalesce(seq_scan,0)+coalesce(idx_scan,0) as scans, n_tup_ins as inserts from pg_stat_user_tables order by 1"; done
+--- repl_db
+locations | 760 | 247
+travel_plans | 722 | 134
+--- repl_replica1
+locations | 68 | 0
+travel_plans | 101 | 0
+--- repl_replica2
+locations | 67 | 0
+travel_plans | 110 | 0
+
+$ docker exec -e PGPASSWORD=*** repl_replica1 psql -h pgcat -p 6432 -U pgcat_admin -d pgcat -c 'SHOW POOLS'
+ database |     user     |  pool_mode  | cl_idle | cl_active | cl_waiting | cl_cancel_req | sv_active | sv_idle | sv_used | sv_tested | sv_login | maxwait | maxwait_us 
+----------+--------------+-------------+---------+-----------+------------+---------------+-----------+---------+---------+-----------+----------+---------+------------
+ traveler | traveler_app | transaction |       1 |         0 |          0 |             0 |         0 |       3 |       0 |         0 |        0 |       0 |          0
+(1 row)
+
+
+$ docker exec -e PGPASSWORD=*** repl_replica1 psql -h pgcat -p 6432 -U pgcat_admin -d pgcat -c 'SHOW STATS'
+          instance          | database |     user     | total_xact_count | total_query_count | total_received | total_sent | total_xact_time | total_query_time | total_wait_time | total_errors | avg_xact_count | avg_query_count | avg_recv | avg_sent | avg_errors | avg_xact_time | avg_query_time | avg_wait_time 
+----------------------------+----------+--------------+------------------+-------------------+----------------+------------+-----------------+------------------+-----------------+--------------+----------------+-----------------+----------+----------+------------+---------------+----------------+---------------
+ traveler_shard_0_primary   | traveler | traveler_app |              820 |              2540 |         430921 |     345600 |               0 |             2382 |             721 |            0 |             30 |              93 |    15802 |    12680 |          0 |             0 |              0 |            25
+ traveler_shard_0_replica_0 | traveler | traveler_app |              107 |               107 |          97677 |      28498 |               0 |                8 |              82 |            0 |              4 |               4 |     4164 |     1211 |          0 |             0 |              0 |             3
+ traveler_shard_0_replica_1 | traveler | traveler_app |              117 |               117 |          99395 |      31638 |               0 |                6 |             111 |            0 |              3 |               3 |     3091 |      992 |          0 |             0 |              0 |             3
+(3 rows)
+
+

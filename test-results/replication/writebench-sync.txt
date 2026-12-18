@@ -1,0 +1,6 @@
+# режим sync (1 репліка)
+$ node scripts/write-bench.mjs 10
+Налаштування master: on / sync_names=ANY 1 (replica1, replica2) / wal_level=replica / standbys=1
+клієнтів  1: 317.450792 транзакцій/с, середня затримка COMMIT 3.150 мс
+клієнтів 16: 2059.985092 транзакцій/с, середня затримка COMMIT 7.767 мс
+

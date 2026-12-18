@@ -1,0 +1,6 @@
+# режим physical (асинхронна)
+$ node scripts/write-bench.mjs 10
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=1
+клієнтів  1: 331.041049 транзакцій/с, середня затримка COMMIT 3.021 мс
+клієнтів 16: 1697.184269 транзакцій/с, середня затримка COMMIT 9.427 мс
+

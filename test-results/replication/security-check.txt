@@ -1,0 +1,49 @@
+$ node scripts/security-check.mjs
+
+### 1. Опубліковані порти контейнерів (docker ps)
+repl_pgcat	
+repl_replica1	127.0.0.1:55432->5432/tcp
+repl_replica2	127.0.0.1:55433->5432/tcp
+repl_web	127.0.0.1:4567->4567/tcp
+repl_db	127.0.0.1:5432->5432/tcp
+OK   усі опубліковані порти прив’язані лише до 127.0.0.1
+
+### 2. Доступність портів із зовнішньої адреси хоста (не loopback)
+адреса хоста в мережі: <адреса приховано>
+OK   порт 5432: loopback відкритий, адреса хоста в мережі недоступний
+OK   порт 55432: loopback відкритий, адреса хоста в мережі недоступний
+OK   порт 55433: loopback відкритий, адреса хоста в мережі недоступний
+OK   порт 4567: loopback відкритий, адреса хоста в мережі недоступний
+
+### 3. pg_hba.conf на master
+# TYPE  DATABASE        USER              ADDRESS          METHOD
+local   all             all                                trust
+host    traveler  traveler_app    172.28.77.128/25   scram-sha-256
+host    traveler  traveler  172.28.77.1/32       scram-sha-256
+host    traveler  repuser      172.28.77.128/25   scram-sha-256
+host    replication     repuser      172.28.77.128/25   scram-sha-256
+
+### 4. Ролі
+rolname    | rolsuper | rolcreatedb | rolreplication | rolcanlogin 
+--------------+----------+-------------+----------------+-------------
+ repuser      | f        | f           | t              | t
+ traveler     | t        | t           | t              | t
+ traveler_app | f        | f           | f              | t
+(3 rows)
+OK   роль застосунку traveler_app не є суперкористувачем
+
+### 5. Підключення, які мають бути дозволені
+OK   застосунок (роль traveler_app) з мережі compose — traveler_app
+
+### 6. Підключення, які мають бути заборонені
+OK   суперкористувач БД з контейнера в мережі compose — psql: error: connection to server at "db" (172.28.77.128), port 5432 failed: FATAL:  no pg_hba.conf entry for host "172.28.77.133", user "traveler", database "traveler", no encryption
+OK   роль застосунку з контейнера в іншій мережі (через опублікований порт) — psql: error: connection to server at "host.docker.internal" (192.168.65.254), port 5432 failed: FATAL:  no pg_hba.conf entry for host "172.28.77.1", user "traveler_app", database "traveler", no encryption
+OK   правильна роль з неправильним паролем — psql: error: connection to server at "db" (172.28.77.128), port 5432 failed: FATAL:  password authentication failed for user "traveler_app"
+OK   роль реплікації до чужої бази (postgres) — psql: error: connection to server at "db" (172.28.77.128), port 5432 failed: FATAL:  no pg_hba.conf entry for host "172.28.77.133", user "repuser", database "postgres", no encryption
+
+### 7. Права ролі застосунку
+OK   CREATE TABLE заборонено — ERROR:  permission denied for schema public
+OK   DROP TABLE заборонено — ERROR:  must be owner of table travel_plans
+OK   SELECT у таблицях дозволено — t
+
+УСІ ПЕРЕВІРКИ ПРОЙДЕНО

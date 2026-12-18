@@ -1,0 +1,13 @@
+$ docker compose --profile '*' ps --format 'table {{.Name}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+NAME            IMAGE                            STATUS                    PORTS
+repl_db         postgres:18-alpine               Up 23 seconds (healthy)   127.0.0.1:5432->5432/tcp
+repl_replica1   postgres:18-alpine               Up 17 seconds (healthy)   127.0.0.1:55432->5432/tcp
+repl_web        travel_planner_repl_web:latest   Up 17 seconds (healthy)   127.0.0.1:4567->4567/tcp
+
+$ docker logs repl_replica1 2>&1 | grep -E 'replica|standby mode|streaming WAL|read-only connections' | cut -c1-170 | head -10
+[replica] чекаю на master (db:5432)...
+[replica] pg_basebackup з master, слот replica1_slot
+2026-12-17 21:57:24.425 GMT [17] @  LOG:  entering standby mode
+2026-12-17 21:57:24.436 GMT [1] @  LOG:  database system is ready to accept read-only connections
+2026-12-17 21:57:24.450 GMT [18] @  LOG:  started streaming WAL from primary at 0/3000000 on timeline 1
+

@@ -1,0 +1,4 @@
+repl_db        travel_plans: 6788 рядків, md5 1977f2e8b719551f5f31ed420e720e27 | locations: 43630 рядків, md5 c5fa0bd0a2090f88b00dee570c56ea82
+repl_replica1  travel_plans: 6788 рядків, md5 1977f2e8b719551f5f31ed420e720e27 | locations: 43630 рядків, md5 c5fa0bd0a2090f88b00dee570c56ea82
+repl_replica2  travel_plans: 6788 рядків, md5 1977f2e8b719551f5f31ed420e720e27 | locations: 43630 рядків, md5 c5fa0bd0a2090f88b00dee570c56ea82
+ОДНАКОВО: усі вузли містять ті самі дані

@@ -1,0 +1,6 @@
+# режим apply2 (remote_apply)
+$ node scripts/write-bench.mjs 10
+Налаштування master: remote_apply / sync_names=ANY 1 (replica1, replica2) / wal_level=replica / standbys=2
+клієнтів  1: 311.394052 транзакцій/с, середня затримка COMMIT 3.211 мс
+клієнтів 16: 1636.639747 транзакцій/с, середня затримка COMMIT 9.776 мс
+

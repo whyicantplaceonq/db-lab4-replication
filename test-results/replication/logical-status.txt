@@ -1,0 +1,31 @@
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -x -c "select pubname, puballtables, pubinsert, pubupdate, pubdelete, pubtruncate from pg_publication"
+-[ RECORD 1 ]+-------
+pubname      | tp_pub
+puballtables | t
+pubinsert    | t
+pubupdate    | t
+pubdelete    | t
+pubtruncate  | t
+
+
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -x -c "select application_name, state, sync_state, replay_lag from pg_stat_replication"
+-[ RECORD 1 ]----+----------------
+application_name | tp_sub
+state            | streaming
+sync_state       | async
+replay_lag       | 00:00:00.000174
+
+
+$ docker exec repl_replica psql -U traveler -d traveler -c "select subname, subenabled from pg_subscription" -c "select srrelid::regclass as table, srsubstate as state from pg_subscription_rel"
+ subname | subenabled 
+---------+------------
+ tp_sub  | t
+(1 row)
+
+    table     | state 
+--------------+-------
+ travel_plans | r
+ locations    | r
+(2 rows)
+
+

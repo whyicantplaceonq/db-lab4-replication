@@ -1,0 +1,13 @@
+$ docker compose --profile '*' ps --format 'table {{.Name}}\t{{.Status}}\t{{.Ports}}'
+NAME            STATUS                    PORTS
+repl_db         Up 22 seconds (healthy)   127.0.0.1:5432->5432/tcp
+repl_replica1   Up 16 seconds (healthy)   127.0.0.1:55432->5432/tcp
+repl_replica2   Up 16 seconds (healthy)   127.0.0.1:55433->5432/tcp
+repl_web        Up 16 seconds (healthy)   127.0.0.1:4567->4567/tcp
+
+$ node scripts/compare-db.mjs repl_db repl_replica1 repl_replica2
+repl_db        travel_plans: 4 рядків, md5 b40201120d8c9d33156726cffb53bd51 | locations: 12 рядків, md5 5e6f7638c8a99083758586293c4aaf75
+repl_replica1  travel_plans: 4 рядків, md5 b40201120d8c9d33156726cffb53bd51 | locations: 12 рядків, md5 5e6f7638c8a99083758586293c4aaf75
+repl_replica2  travel_plans: 4 рядків, md5 b40201120d8c9d33156726cffb53bd51 | locations: 12 рядків, md5 5e6f7638c8a99083758586293c4aaf75
+ОДНАКОВО: усі вузли містять ті самі дані
+

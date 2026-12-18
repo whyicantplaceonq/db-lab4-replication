@@ -1,0 +1,30 @@
+# логічна реплікація не переносить DDL: додаємо колонку лише на master
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -c "alter table travel_plans add column ddl_test int" -c "insert into travel_plans (title, ddl_test) values ('ddl test', 1)"
+ALTER TABLE
+INSERT 0 1
+
+$ docker exec repl_replica psql -U traveler -d traveler -c "select count(*) as plans_on_replica from travel_plans" -c "select column_name from information_schema.columns where table_name='travel_plans' and column_name='ddl_test'"
+ plans_on_replica 
+------------------
+                4
+(1 row)
+
+ column_name 
+-------------
+(0 rows)
+
+
+$ docker logs repl_replica 2>&1 | grep -E 'ERROR|missing replicated column' | tail -3 | cut -c1-220
+2026-12-17 21:56:30.238 GMT [105] @  ERROR:  logical replication target relation "public.travel_plans" is missing replicated column: "ddl_test"
+2026-12-17 21:56:30.256 GMT [144] @  ERROR:  logical replication target relation "public.travel_plans" is missing replicated column: "ddl_test"
+2026-12-17 21:56:35.260 GMT [153] @  ERROR:  logical replication target relation "public.travel_plans" is missing replicated column: "ddl_test"
+
+# виправлення: той самий DDL виконується вручну на реплікі, після чого застосування змін відновлюється
+$ docker exec repl_replica psql -U traveler -d traveler -c "alter table travel_plans add column ddl_test int"
+ALTER TABLE
+
+$ node scripts/compare-db.mjs repl_db repl_replica
+repl_db        travel_plans: 5 рядків, md5 f95f46d42ab1e5aa7ec19f4d29eeed37 | locations: 12 рядків, md5 4e9178ab3085333552e9b26a6cd7e5c3
+repl_replica   travel_plans: 5 рядків, md5 f95f46d42ab1e5aa7ec19f4d29eeed37 | locations: 12 рядків, md5 4e9178ab3085333552e9b26a6cd7e5c3
+ОДНАКОВО: усі вузли містять ті самі дані
+

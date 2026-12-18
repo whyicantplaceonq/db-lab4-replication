@@ -1,0 +1,16 @@
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -x -c "show synchronous_commit" -c "show synchronous_standby_names"
+-[ RECORD 1 ]------+---
+synchronous_commit | on
+
+-[ RECORD 1 ]-------------+---------------------------
+synchronous_standby_names | ANY 1 (replica1, replica2)
+
+
+$ docker exec -e PGOPTIONS= repl_db psql -U traveler -d traveler -c "select application_name, state, sync_state, sync_priority from pg_stat_replication order by 1"
+ application_name |   state   | sync_state | sync_priority 
+------------------+-----------+------------+---------------
+ replica1         | streaming | quorum     |             1
+ replica2         | streaming | quorum     |             1
+(2 rows)
+
+

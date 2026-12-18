@@ -1,0 +1,32 @@
+# режим logical (після останніх змін конфігурації)
+$ node scripts/hurl.mjs 4567
+Executed requests: 78 (232.8/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+$ node scripts/compare-db.mjs repl_db repl_replica
+ОДНАКОВО: усі вузли містять ті самі дані
+
+# режим physical (після останніх змін конфігурації)
+$ node scripts/hurl.mjs 4567
+Executed requests: 78 (251.6/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+$ node scripts/compare-db.mjs repl_db repl_replica1
+ОДНАКОВО: усі вузли містять ті самі дані
+
+# режим sync2 (після останніх змін конфігурації)
+$ node scripts/hurl.mjs 4567
+Executed requests: 78 (197.5/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+$ node scripts/compare-db.mjs repl_db repl_replica1 repl_replica2
+ОДНАКОВО: усі вузли містять ті самі дані
+
+# режим pgcat-apply-all (після останніх змін конфігурації)
+$ node scripts/hurl.mjs 4567
+Executed requests: 78 (143.9/s)
+Succeeded files:   6 (100.0%)
+Failed files:      0 (0.0%)
+$ node scripts/compare-db.mjs repl_db repl_replica1 repl_replica2
+ОДНАКОВО: усі вузли містять ті самі дані
+

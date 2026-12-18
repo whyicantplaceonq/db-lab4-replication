@@ -1,0 +1,72 @@
+# коло 1, режим baseline
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=0
+клієнтів  1: 690.646047 транзакцій/с, середня затримка COMMIT 1.448 мс
+клієнтів 16: 5264.179487 транзакцій/с, середня затримка COMMIT 3.039 мс
+
+# коло 1, режим logical
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=logical / standbys=1
+клієнтів  1: 669.793391 транзакцій/с, середня затримка COMMIT 1.493 мс
+клієнтів 16: 3273.114676 транзакцій/с, середня затримка COMMIT 4.888 мс
+
+# коло 1, режим physical
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=1
+клієнтів  1: 279.381461 транзакцій/с, середня затримка COMMIT 3.579 мс
+клієнтів 16: 2927.613120 транзакцій/с, середня затримка COMMIT 5.465 мс
+
+# коло 1, режим sync
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=ANY 1 (replica1, replica2) / wal_level=replica / standbys=1
+клієнтів  1: 334.334314 транзакцій/с, середня затримка COMMIT 2.991 мс
+клієнтів 16: 2074.069529 транзакцій/с, середня затримка COMMIT 7.714 мс
+
+# коло 2, режим baseline
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=0
+клієнтів  1: 674.879636 транзакцій/с, середня затримка COMMIT 1.482 мс
+клієнтів 16: 5057.172973 транзакцій/с, середня затримка COMMIT 3.164 мс
+
+# коло 2, режим logical
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=logical / standbys=1
+клієнтів  1: 649.729595 транзакцій/с, середня затримка COMMIT 1.539 мс
+клієнтів 16: 4878.316620 транзакцій/с, середня затримка COMMIT 3.280 мс
+
+# коло 2, режим physical
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=1
+клієнтів  1: 472.286156 транзакцій/с, середня затримка COMMIT 2.117 мс
+клієнтів 16: 2600.985214 транзакцій/с, середня затримка COMMIT 6.152 мс
+
+# коло 2, режим sync
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=ANY 1 (replica1, replica2) / wal_level=replica / standbys=1
+клієнтів  1: 176.427487 транзакцій/с, середня затримка COMMIT 5.668 мс
+клієнтів 16: 1421.785901 транзакцій/с, середня затримка COMMIT 11.253 мс
+
+# коло 3, режим baseline
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=0
+клієнтів  1: 684.902005 транзакцій/с, середня затримка COMMIT 1.460 мс
+клієнтів 16: 5153.356636 транзакцій/с, середня затримка COMMIT 3.105 мс
+
+# коло 3, режим logical
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=logical / standbys=1
+клієнтів  1: 665.807812 транзакцій/с, середня затримка COMMIT 1.502 мс
+клієнтів 16: 4929.545655 транзакцій/с, середня затримка COMMIT 3.246 мс
+
+# коло 3, режим physical
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=- / wal_level=replica / standbys=1
+клієнтів  1: 510.077702 транзакцій/с, середня затримка COMMIT 1.960 мс
+клієнтів 16: 1442.528726 транзакцій/с, середня затримка COMMIT 11.092 мс
+
+# коло 3, режим sync
+$ node scripts/write-bench.mjs 15
+Налаштування master: on / sync_names=ANY 1 (replica1, replica2) / wal_level=replica / standbys=1
+клієнтів  1: 205.819361 транзакцій/с, середня затримка COMMIT 4.859 мс
+клієнтів 16: 1977.164933 транзакцій/с, середня затримка COMMIT 8.092 мс
+

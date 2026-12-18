@@ -1,0 +1,22 @@
+# режим pgcat-apply-all: remote_apply і підтвердження від обох реплік (ANY 2); API → pgcat:6432
+Hurl, 20 прогонів по 78 запитів через PgCat: без помилок 20, з помилками 0
+$ for n in repl_db repl_replica1 repl_replica2; do echo "--- $n"; docker exec $n psql -U traveler -d traveler -At -F ' | ' -c "select relname, coalesce(seq_scan,0)+coalesce(idx_scan,0) as scans, n_tup_ins as inserts from pg_stat_user_tables order by 1"; done
+--- repl_db
+locations | 760 | 247
+travel_plans | 722 | 134
+--- repl_replica1
+locations | 73 | 0
+travel_plans | 108 | 0
+--- repl_replica2
+locations | 62 | 0
+travel_plans | 103 | 0
+
+$ docker exec -e PGPASSWORD repl_replica1 psql -h pgcat -p 6432 -U pgcat_admin -d pgcat -c 'SHOW STATS'
+          instance          | database |     user     | total_xact_count | total_query_count | total_received | total_sent | total_xact_time | total_query_time | total_wait_time | total_errors | avg_xact_count | avg_query_count | avg_recv | avg_sent | avg_errors | avg_xact_time | avg_query_time | avg_wait_time 
+----------------------------+----------+--------------+------------------+-------------------+----------------+------------+-----------------+------------------+-----------------+--------------+----------------+-----------------+----------+----------+------------+---------------+----------------+---------------
+ traveler_shard_0_primary   | traveler | traveler_app |              820 |              2540 |         430930 |     345600 |               0 |             2104 |             964 |            0 |             30 |              94 |    15984 |    12845 |          0 |             0 |              0 |            42
+ traveler_shard_0_replica_0 | traveler | traveler_app |              116 |               116 |         104687 |      30364 |               0 |                5 |             121 |            0 |              4 |               4 |     4142 |     1123 |          0 |             0 |              0 |             4
+ traveler_shard_0_replica_1 | traveler | traveler_app |              108 |               108 |          91222 |      29772 |               0 |                7 |             100 |            0 |              4 |               4 |     3035 |     1080 |          0 |             0 |              0 |             2
+(3 rows)
+
+
