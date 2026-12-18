@@ -19,7 +19,7 @@ $think = @{ A = '1'; B = '0.4' }
 $nodes = @{
   baseline = @('repl_db'); logical = @('repl_db', 'repl_replica'); physical = @('repl_db', 'repl_replica1');
   sync = @('repl_db', 'repl_replica1'); physical2 = @('repl_db', 'repl_replica1', 'repl_replica2');
-  pgcat = @('repl_db', 'repl_replica1', 'repl_replica2')
+  pgcat = @('repl_db', 'repl_replica1', 'repl_replica2'); 'pgcat-apply-all' = @('repl_db', 'repl_replica1', 'repl_replica2')
 }
 $seen = @{}
 $log = Join-Path $root 'tests\performance-tests\reports\replication\matrix.log'

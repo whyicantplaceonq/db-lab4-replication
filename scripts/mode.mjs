@@ -6,7 +6,7 @@
 //   sync      - те саме, але синхронна реплікація        (DB_CONF=sync, профіль physical)
 //   physical2 / sync2 - дві фізичні репліки              (профілі physical,replica2)
 //   apply2    - дві репліки, remote_apply (читання з репліки бачить щойно записане)  (DB_CONF=sync-apply)
-//   pgcat / pgcat-sync / pgcat-apply - 2 репліки (async / sync / remote_apply) + PgCat; API ходить у pgcat:6432
+//   pgcat / pgcat-sync / pgcat-apply / pgcat-apply-all - 2 репліки (async / sync ANY 1 / remote_apply ANY 1 / remote_apply ANY 2) + PgCat; API ходить у pgcat:6432
 import { spawnSync } from 'node:child_process';
 
 const modes = {
@@ -19,6 +19,7 @@ const modes = {
   apply2: { DB_CONF: 'sync-apply', COMPOSE_PROFILES: 'physical,replica2' },
   pgcat: { DB_CONF: 'physical', COMPOSE_PROFILES: 'physical,replica2,pgcat', APP_DB_HOST: 'pgcat', APP_DB_PORT: '6432' },
   'pgcat-sync': { DB_CONF: 'sync', COMPOSE_PROFILES: 'physical,replica2,pgcat', APP_DB_HOST: 'pgcat', APP_DB_PORT: '6432' },
+  'pgcat-apply-all': { DB_CONF: 'sync-apply-all', COMPOSE_PROFILES: 'physical,replica2,pgcat', APP_DB_HOST: 'pgcat', APP_DB_PORT: '6432' },
   'pgcat-apply': { DB_CONF: 'sync-apply', COMPOSE_PROFILES: 'physical,replica2,pgcat', APP_DB_HOST: 'pgcat', APP_DB_PORT: '6432' },
 };
 const mode = process.argv[2];
